@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FuzzGen4Ghidra — Automated AFL++ &amp; libFuzzer Harness Synthesis for Ghidra</title>
+  <meta name="description" content="Automated AFL++ and libFuzzer fuzzing harness synthesis and 4-axis angr target scoring for Ghidra, featuring Android NDK cross-compilation, JNI stubs, and load-bias local-symbol resolution.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f17' stroke='%23f97316' stroke-width='2.5'/%3E%3Cpath d='M36 10L18 35h14l-4 19 18-25H32l4-19z' fill='%23f97316'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- overkazaf Ghidra Security Suite Navigation Bar -->
+  <div class="suite-bar" role="navigation" aria-label="overkazaf Ghidra Security Suite">
+    <div class="container suite-bar-inner">
+      <span class="suite-label" data-i18n="suite.bar">overkazaf · Ghidra Security Suite</span>
+      <div class="suite-links">
+        <a class="suite-link" href="https://overkazaf.github.io/D810G/">D810G</a>
+        <a class="suite-link" href="https://overkazaf.github.io/Structor4Ghidra/">Structor4Ghidra</a>
+        <a class="suite-link" href="https://overkazaf.github.io/VulnHunter4Ghidra/">VulnHunter4Ghidra</a>
+        <a class="suite-link active" href="https://overkazaf.github.io/FuzzGen4Ghidra/" aria-current="page">FuzzGen4Ghidra</a>
+        <a class="suite-link" href="https://overkazaf.github.io/Ponce4Ghidra/">Ponce4Ghidra</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="FuzzGen4Ghidra Home">
+        <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#111827" stroke="#f97316" stroke-width="2.5"></rect>
+          <path d="M36 11L18 35h14l-4 18 18-24H32l4-18z" fill="#f97316"></path>
+        </svg>
+        <span>FuzzGen4Ghidra</span>
+        <span class="brand-tag">NDK + JNI</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#showcase" data-i18n="nav.showcase">Showcase</a></li>
+          <li><a href="#architecture" data-i18n="nav.architecture">Architecture</a></li>
+          <li><a href="#capabilities" data-i18n="nav.capabilities">Capabilities</a></li>
+          <li><a href="#matrix" data-i18n="nav.matrix">Type &amp; JNI Matrix</a></li>
+          <li><a href="#quickstart" data-i18n="nav.quickstart">Quick Start</a></li>
+          <li><a href="#suite" data-i18n="nav.suite">Ghidra Suite</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <button id="lang-toggle" class="ctrl-btn" type="button" aria-label="Switch language">中文</button>
+        <button id="theme-toggle" class="ctrl-btn" type="button" aria-label="Switch theme">☀ Light</button>
+        <a class="ctrl-btn" href="https://github.com/overkazaf/FuzzGen4Ghidra" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+            <span data-i18n="hero.eyebrow">Ghidra Decompiler Signatures · angr 4-Axis Scoring · AFL++ &amp; libFuzzer</span>
+          </div>
+
+          <div class="hero-title-row">
+            <svg class="hero-logo" width="60" height="60" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="16" fill="#0f172a" stroke="#f97316" stroke-width="2.5"></rect>
+              <path d="M36 10L18 35h14l-4 19 18-25H32l4-19z" fill="#f97316"></path>
+            </svg>
+            <h1>FuzzGen4Ghidra</h1>
+          </div>
+
+          <p class="hero-subtitle" data-i18n="hero.subtitle">
+            Automated fuzzing harness synthesis for Ghidra powered by angr. Rank high-risk binary functions on 4 axes and export ready-to-compile AFL++ &amp; libFuzzer bundles — complete with Android NDK Makefiles, leak-free JNIEnv stubs, and load-bias resolvers for non-exported .so functions.
+          </p>
+
+          <div class="badge-row" aria-label="Project metadata">
+            <span class="pill-badge ember">AFL++ &amp; libFuzzer</span>
+            <span class="pill-badge emerald">Android NDK + JNI Stubs</span>
+            <span class="pill-badge accent">Ghidra 11.0+ (11.4.3)</span>
+            <span class="pill-badge violet">Apache 2.0</span>
+          </div>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#quickstart" data-i18n="hero.cta.quickstart">Quick Start Guide</a>
+            <a class="btn btn-secondary" href="#showcase" data-i18n="hero.cta.showcase">View Live Showcase</a>
+            <a class="btn btn-secondary" href="https://github.com/overkazaf/FuzzGen4Ghidra" target="_blank" rel="noopener noreferrer" data-i18n="hero.cta.github">View on GitHub</a>
+          </div>
+
+          <div class="code-panel hero-install">
+            <div class="code-header">
+              <span class="code-title" data-i18n="hero.install.label">Quick Build &amp; Engine Setup</span>
+              <button class="copy-btn" type="button" data-copy-target="cmd-hero-install" data-i18n="code.copy">Copy</button>
+            </div>
+            <pre><code id="cmd-hero-install">git clone https://github.com/overkazaf/FuzzGen4Ghidra.git &amp;&amp; cd FuzzGen4Ghidra
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate &amp;&amp; pip install "angr&gt;=9.2" jinja2
+gradle buildExtension -PGHIDRA_INSTALL_DIR="$GHIDRA_INSTALL_DIR"</code></pre>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Verified highlights">
+          <div class="hero-card-bar">
+            <span class="window-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span data-i18n="hero.card.title">Synthesis &amp; Validation Telemetry</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-item">
+              <div class="kpi-value"><span class="kpi-ember">4-Axis</span></div>
+              <div class="kpi-label" data-i18n="hero.kpi.score">Input (30%), Complexity (25%), Danger (25%), Feasibility (20%)</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-value"><span class="kpi-accent">2 Formats</span></div>
+              <div class="kpi-label" data-i18n="hero.kpi.fmt">AFL++ file driver &amp; libFuzzer LLVMFuzzerTestOneInput + ASan</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-value"><span class="kpi-emerald">NDK + JNI</span></div>
+              <div class="kpi-label" data-i18n="hero.kpi.ndk">Android arm64-v8a/armeabi-v7a, jni_stub.h &amp; load_bias vaddr</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-value"><span class="kpi-emerald">70 Tests</span></div>
+              <div class="kpi-label" data-i18n="hero.kpi.tests">Verified protocol, scorer, host/NDK C compilation &amp; JNI ASan</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Visual & Code Showcase Section -->
+    <section id="showcase" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="show.kicker">In-Ghidra Workbench &amp; Synthesized Harnesses</span>
+          <h2 data-i18n="show.title">From Decompiler Function to Running Fuzzer in One Click</h2>
+          <p class="section-lead" data-i18n="show.lead">
+            Scan an entire shared library to rank high-risk entry points, preview synthesized C code with live mode switches, and export a complete buildable fuzz bundle.
+          </p>
+        </div>
+
+        <div class="shot-grid" style="margin-bottom: 24px;">
+          <div class="shot-card">
+            <img src="images/harness-preview.png" alt="FuzzGen4Ghidra Harness Preview Dialog in Ghidra" loading="lazy">
+            <div class="shot-caption" data-i18n="show.shot1">Harness Preview Dialog: Switch between AFL++ &amp; libFuzzer, toggle Android NDK/JNI &amp; local-symbol call modes, and export the full bundle.</div>
+          </div>
+          <div class="shot-card">
+            <img src="images/scan-results.png" alt="FuzzGen4Ghidra 4-Axis Scan Fuzz Targets Results" loading="lazy">
+            <div class="shot-caption" data-i18n="show.shot2">Scan Fuzz Targets Table: Top-ranked functions scored by Input Surface, CFG Complexity, Dangerous Calls (memcpy/strcpy), and Feasibility.</div>
+          </div>
+        </div>
+
+        <div class="diff-grid">
+          <div class="code-panel after">
+            <div class="code-header">
+              <span class="code-title">
+                <span class="status-tag after">libFuzzer</span>
+                <span data-i18n="show.code1.t">Desktop Shared Library · Buffer + Length Auto-Pairing</span>
+              </span>
+              <button class="copy-btn" type="button" data-copy-target="code-host-harness" data-i18n="code.copy">Copy</button>
+            </div>
+            <pre><code id="code-host-harness">/* Generated by FuzzGen4Ghidra · Target: libdemo.dylib @ 0x5f0 */
+#include &lt;stdint.h&gt;
+#include &lt;stddef.h&gt;
+#include &lt;dlfcn.h&gt;
+#include "types.h"
+
+typedef int (*target_fn_t)(unsigned char *data, int len);
+static target_fn_t g_target = NULL;
+
+int LLVMFuzzerTestOneInput(const uint8_t *_fz_data, size_t _fz_size) {
+    if (!g_target) {
+        void *h = dlopen("./libdemo.dylib", RTLD_LAZY);
+        g_target = (target_fn_t)dlsym(h, "process_header");
+    }
+    size_t _fz_off = 0;
+    /* Paired BUFFER + INT length slice */
+    size_t data_len = (_fz_size &gt; _fz_off) ? (_fz_size - _fz_off) : 0;
+    unsigned char *data = (unsigned char *)(_fz_data + _fz_off);
+    g_target(data, (int)data_len);
+    return 0;
+}</code></pre>
+          </div>
+
+          <div class="code-panel recovered">
+            <div class="code-header">
+              <span class="code-title">
+                <span class="status-tag recovered">Android JNI .so</span>
+                <span data-i18n="show.code2.t">Stripped Local Symbol (load_bias + vaddr) &amp; JNI_OnLoad Init</span>
+              </span>
+              <button class="copy-btn" type="button" data-copy-target="code-android-harness" data-i18n="code.copy">Copy</button>
+            </div>
+            <pre><code id="code-android-harness">/* Hardened Android .so exporting ONLY JNI_OnLoad @ 0x597b0 */
+#include "jni_stub.h"
+
+static void _fz_resolve_or_die(void *handle) {
+    /* Recover ASLR load_bias via exported anchor, fallback dl_iterate_phdr */
+    uintptr_t anchor = (uintptr_t)dlsym(handle, "JNI_OnLoad");
+    uintptr_t load_bias = anchor ? (anchor - 0x597b0ULL) : _fz_phdr_bias("libtarget.so");
+    if (!load_bias) { fprintf(stderr, "FATAL: bias failed\n"); exit(2); }
+
+    /* Pre-initialize RegisterNatives &amp; globals once */
+    jni_onload_t onload = (jni_onload_t)(load_bias + 0x597b0ULL);
+    onload(_fz_get_java_vm(), NULL);
+
+    /* Bind unexported internal target @ ELF vaddr 0x597c0 */
+    g_target = (target_fn_t)(load_bias + 0x597c0ULL);
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Pipeline Section -->
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="arch.kicker">Dual-Process JVM ⇄ Python Architecture</span>
+          <h2 data-i18n="arch.title">4-Stage Harness Synthesis Pipeline</h2>
+          <p class="section-lead" data-i18n="arch.lead">
+            Ghidra handles Decompiler type recovery and Swing preview dialogs on the JVM while a Python angr + Jinja2 engine over JSON-line TCP (:13371) performs CFG analysis, scoring, and multi-platform C code synthesis.
+          </p>
+        </div>
+
+        <div class="arch-card">
+          <svg class="arch-svg" viewBox="0 0 1100 290" role="img" aria-label="FuzzGen4Ghidra 4-Stage Pipeline">
+            <text x="18" y="26" class="arch-stage">STAGE 1 · BINARY &amp; PLATFORM</text>
+            <rect x="16" y="40" width="224" height="196" rx="12" class="arch-node-accent"></rect>
+            <text x="32" y="70" class="arch-title">platform.py + CLE</text>
+            <text x="32" y="96" class="arch-sub">• angr.Project(auto_load_libs=False)</text>
+            <text x="32" y="116" class="arch-sub">• Detect Android Bionic ELF</text>
+            <text x="32" y="136" class="arch-sub">  (liblog.so / .note.android.ident)</text>
+            <text x="32" y="158" class="arch-sub">• Pick NDK triple &amp; ABI</text>
+            <text x="32" y="178" class="arch-sub">• Locate exported anchor vaddr</text>
+
+            <line x1="240" y1="138" x2="282" y2="138" class="arch-arrow"></line>
+            <polygon points="282,132 294,138 282,144" class="arch-arrow-head"></polygon>
+
+            <text x="298" y="26" class="arch-stage">STAGE 2 · 4-AXIS SCORING</text>
+            <rect x="294" y="40" width="236" height="196" rx="12" class="arch-node-ember"></rect>
+            <text x="310" y="70" class="arch-title">TargetScorer (CFGFast)</text>
+            <text x="310" y="96" class="arch-sub">• Input Surface (30%): buf / read</text>
+            <text x="310" y="118" class="arch-sub">• Complexity (25%): basic blocks</text>
+            <text x="310" y="140" class="arch-sub">• Danger (25%): memcpy / strcpy</text>
+            <text x="310" y="162" class="arch-sub">• Feasibility (20%): exports / args</text>
+            <text x="310" y="190" class="arch-sub">Streams progress over TCP :13371</text>
+
+            <line x1="530" y1="138" x2="572" y2="138" class="arch-arrow"></line>
+            <polygon points="572,132 584,138 572,144" class="arch-arrow-head"></polygon>
+
+            <text x="588" y="26" class="arch-stage">STAGE 3 · PARAM RECOVERY</text>
+            <rect x="584" y="40" width="232" height="196" rx="12" class="arch-node-violet"></rect>
+            <text x="600" y="70" class="arch-title">Decompiler + params.py</text>
+            <text x="600" y="96" class="arch-sub">• Ghidra → C type normalization</text>
+            <text x="600" y="118" class="arch-sub">• BUFFER / INT / FLOAT / STRUCT</text>
+            <text x="600" y="140" class="arch-sub">• Heuristic Buffer ↔ Length pair</text>
+            <text x="600" y="162" class="arch-sub">• Strip JNIEnv*/jobject prefix</text>
+            <text x="600" y="184" class="arch-sub">• 256-B opaque struct storage</text>
+
+            <line x1="816" y1="138" x2="858" y2="138" class="arch-arrow"></line>
+            <polygon points="858,132 870,138 858,144" class="arch-arrow-head"></polygon>
+
+            <text x="874" y="26" class="arch-stage">STAGE 4 · BUNDLE EXPORT</text>
+            <rect x="870" y="40" width="214" height="196" rx="12" class="arch-node-emerald"></rect>
+            <text x="886" y="70" class="arch-title">HarnessGenerator</text>
+            <text x="886" y="96" class="arch-sub">• harness_&lt;fn&gt;.c (AFL/libFuzzer)</text>
+            <text x="886" y="118" class="arch-sub">• types.h &amp; jni_stub.h</text>
+            <text x="886" y="140" class="arch-sub">• Host / Android NDK Makefile</text>
+            <text x="886" y="162" class="arch-sub">• build_android &amp; run_on_device</text>
+            <text x="886" y="184" class="arch-sub">• seeds/seed_000 initial corpus</text>
+
+            <text x="16" y="268" class="arch-sub">EngineManager auto-discovers .venv/bin/python3 (or FUZZGEN_PYTHON) and spawns fuzzgen4ghidra_engine on demand</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities Section -->
+    <section id="capabilities" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="cap.kicker">Engine Capabilities</span>
+          <h2 data-i18n="cap.title">Built for Real-World Desktop &amp; Mobile Libraries</h2>
+          <p class="section-lead" data-i18n="cap.lead">
+            Handles stripped local functions, Bionic cross-compilation, JNI runtime callbacks, and multi-parameter deserialization out of the box.
+          </p>
+        </div>
+
+        <div class="cap-grid">
+          <div class="card">
+            <div class="cap-top">
+              <span class="cap-tag ember">4-AXIS SCORER</span>
+              <span class="cap-metric">0–100 Rank</span>
+            </div>
+            <h3 data-i18n="cap.c1.t">Automated Attack-Surface Ranking</h3>
+            <p data-i18n="cap.c1.d">Scores every function across Input Surface (30%), Basic-Block Complexity (25%), Dangerous Sinks (25%), and Call Feasibility (20%) to surface top fuzz candidates immediately.</p>
+          </div>
+
+          <div class="card">
+            <div class="cap-top">
+              <span class="cap-tag">TYPE PAIRING</span>
+              <span class="cap-metric">Ghidra → Valid C</span>
+            </div>
+            <h3 data-i18n="cap.c2.t">Smart Signature Deserialization</h3>
+            <p data-i18n="cap.c2.d">Maps Ghidra types (undefined4, uchar *) to valid C, consumes scalars and 256-byte struct buffers first, splits remaining fuzz bytes across buffers, and binds paired length scalars.</p>
+          </div>
+
+          <div class="card">
+            <div class="cap-top">
+              <span class="cap-tag rose">DUAL FUZZER</span>
+              <span class="cap-metric">AFL++ &amp; libFuzzer</span>
+            </div>
+            <h3 data-i18n="cap.c3.t">One-Click Format Switching</h3>
+            <p data-i18n="cap.c3.d">Toggle live between file-driven AFL++ harnesses and in-memory LLVMFuzzerTestOneInput drivers with preconfigured AddressSanitizer and UndefinedBehaviorSanitizer flags.</p>
+          </div>
+
+          <div class="card">
+            <div class="cap-top">
+              <span class="cap-tag emerald">LOAD BIAS</span>
+              <span class="cap-metric">Unexported Functions</span>
+            </div>
+            <h3 data-i18n="cap.c4.t">Non-Exported Local Symbol Fuzzing</h3>
+            <p data-i18n="cap.c4.d">Computes ASLR load_bias from an exported anchor (e.g., JNI_OnLoad) or dl_iterate_phdr() to fuzz hidden internal functions by raw ELF virtual address, failing loudly with exit(2) on error.</p>
+          </div>
+
+          <div class="card">
+            <div class="cap-top">
+              <span class="cap-tag violet">JNI STUBS</span>
+              <span class="cap-metric">Zero ASan Leaks</span>
+            </div>
+            <h3 data-i18n="cap.c5.t">Permissive Static-Pool JNIEnv &amp; JavaVM</h3>
+            <p data-i18n="cap.c5.d">Generates jni_stub.h covering all JNINativeInterface slots with functional String/ByteArray/RegisterNatives helpers backed by a static pool and optional JNI_OnLoad pre-init.</p>
+          </div>
+
+          <div class="card">
+            <div class="cap-top">
+              <span class="cap-tag amber">ANDROID NDK</span>
+              <span class="cap-metric">adb Push &amp; Run</span>
+            </div>
+            <h3 data-i18n="cap.c6.t">Turnkey NDK Build &amp; Device Runner</h3>
+            <p data-i18n="cap.c6.d">Auto-selects aarch64-linux-android / armv7a-linux-androideabi toolchains and emits build_android.sh plus run_on_device.sh to push target .so, harness, and seeds over adb.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Parameter & Android Mode Matrix -->
+    <section id="matrix" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="mat.kicker">Synthesis Reference</span>
+          <h2 data-i18n="mat.title">Parameter Classification &amp; Android JNI Modes</h2>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom: 24px;">
+          <table>
+            <thead>
+              <tr>
+                <th>ParamType</th>
+                <th data-i18n="mat.col.match">Matched Ghidra / C Signatures</th>
+                <th data-i18n="mat.col.beh">Generated Harness Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="inline-code">BUFFER</span></td>
+                <td><code>void *</code>, <code>char *</code>, <code>uint8_t *</code>, <code>uchar *</code>, <code>byte *</code></td>
+                <td data-i18n="mat.p1">Slices remaining fuzzer input bytes; auto-paired length argument receives exact slice size</td>
+              </tr>
+              <tr>
+                <td><span class="inline-code">INT</span></td>
+                <td><code>int</code>, <code>uint32_t</code>, <code>size_t</code>, <code>undefined1..8</code>, <code>dword</code></td>
+                <td data-i18n="mat.p2">Reads exact sizeof(T) bytes from input stream via bounds-checked consume_bytes()</td>
+              </tr>
+              <tr>
+                <td><span class="inline-code">FLOAT</span></td>
+                <td><code>float</code>, <code>double</code></td>
+                <td data-i18n="mat.p3">Reads 4 or 8 bytes into floating-point scalar variable</td>
+              </tr>
+              <tr>
+                <td><span class="inline-code">STRUCT_PTR</span></td>
+                <td><code>kv_pair_t *</code>, custom pointer types</td>
+                <td data-i18n="mat.p4">Emits forward struct declaration + 256-byte fuzz-filled stack buffer</td>
+              </tr>
+              <tr>
+                <td><span class="inline-code">FUNC_PTR</span></td>
+                <td><code>code *</code>, function pointers</td>
+                <td data-i18n="mat.p5">Stubbed safely to NULL</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="mat.col.opt">Harness Option</th>
+                <th data-i18n="mat.col.modes">Supported Modes</th>
+                <th data-i18n="mat.col.desc">Resolution &amp; Runtime Semantics</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Call Mode</strong> (<code>call_mode</code>)</td>
+                <td><code>auto</code> · <code>dlsym</code> · <code>address</code></td>
+                <td data-i18n="mat.m1"><code>dlsym</code> for exported functions; <code>load_bias + ELF vaddr</code> for stripped/internal symbols (hard exit(2) on failure)</td>
+              </tr>
+              <tr>
+                <td><strong>JNI Mode</strong> (<code>jni_mode</code>)</td>
+                <td><code>auto</code> · <code>env</code> · <code>onload</code> · <code>off</code></td>
+                <td data-i18n="mat.m2"><code>Java_*</code> injects stub <code>(JNIEnv *, jobject)</code> and fuzzes remaining args; <code>JNI_OnLoad</code> runs <code>(JavaVM *, void *)</code></td>
+              </tr>
+              <tr>
+                <td><strong>Pre-Init</strong> (<code>run_jni_onload</code>)</td>
+                <td><code>true</code> (Android default) · <code>false</code></td>
+                <td data-i18n="mat.m3">Executes library <code>JNI_OnLoad</code> once before fuzz loop so <code>RegisterNatives</code> and global state initialize</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start Section -->
+    <section id="quickstart" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="qs.kicker">Step-by-Step Usage</span>
+          <h2 data-i18n="qs.title">Desktop, Android NDK &amp; Headless TCP Workflows</h2>
+        </div>
+
+        <div class="cards-2">
+          <div class="card">
+            <h3 data-i18n="qs.host.t">1. Build Extension &amp; Fuzz Host Library</h3>
+            <div class="code-panel">
+              <div class="code-header">
+                <span class="code-title">bash · host workflow</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-host" data-i18n="code.copy">Copy</button>
+              </div>
+              <pre><code id="cmd-host"># 1. Setup Python angr + Jinja2 engine
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install "angr&gt;=9.2" jinja2
+
+# 2. Build Ghidra extension zip
+gradle buildExtension -PGHIDRA_INSTALL_DIR="$GHIDRA_INSTALL_DIR"
+
+# 3. After exporting bundle from Ghidra Harness Preview:
+cd exported_harness/
+cp /path/to/libtarget.so ./
+make &amp;&amp; make fuzz</code></pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 data-i18n="qs.ndk.t">2. Android NDK Cross-Compile &amp; On-Device Fuzzing</h3>
+            <div class="code-panel">
+              <div class="code-header">
+                <span class="code-title">bash · Android NDK r28</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-ndk" data-i18n="code.copy">Copy</button>
+              </div>
+              <pre><code id="cmd-ndk">cd exported_android_bundle/
+export ANDROID_NDK_HOME=$HOME/Android/Sdk/ndk/28.0.12916984
+
+# Cross-compiles ARM64 PIE binary with ASan + libFuzzer
+make
+
+# Pushes target .so + harness + seeds/ to /data/local/tmp via adb
+./run_on_device.sh</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="qs.tcp.t">3. Standalone Headless TCP Engine (:13371)</h3>
+          <div class="code-panel">
+            <div class="code-header">
+              <span class="code-title">bash · JSON-line RPC without Ghidra</span>
+              <button class="copy-btn" type="button" data-copy-target="cmd-tcp" data-i18n="code.copy">Copy</button>
+            </div>
+            <pre><code id="cmd-tcp"># Start engine server
+PYTHONPATH=python .venv/bin/python3 -m fuzzgen4ghidra_engine -v &amp;
+
+# Initialize, score functions, and generate a libFuzzer bundle
+echo '{"type":"init","params":{"binary_path":"./demo/libdemo.dylib"}}' | nc 127.0.0.1 13371
+echo '{"type":"scan_targets","params":{"ghidra_functions":[]}}' | nc 127.0.0.1 13371
+echo '{"type":"generate_harness","params":{"func_addr":"0x5f0","func_name":"process_header","target_binary":"libdemo.dylib","fmt":"libfuzzer","output_dir":"/tmp/fuzz_out","ghidra_signature":{"params":[{"name":"data","type":"uchar *","size":8},{"name":"len","type":"int","size":4}]}}}' | nc 127.0.0.1 13371</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- overkazaf Ghidra Security Suite Section -->
+    <section id="suite" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="suite.kicker">End-to-End Binary Analysis Ecosystem</span>
+          <h2 data-i18n="suite.title">overkazaf Ghidra Security Suite</h2>
+          <p class="section-lead" data-i18n="suite.lead">
+            Five interoperable Ghidra extensions spanning deobfuscation, type reconstruction, taint hunting, fuzz harness synthesis, and symbolic execution.
+          </p>
+        </div>
+
+        <div class="suite-grid">
+          <div class="suite-card">
+            <div>
+              <span class="fixture-tag">01 · Deobfuscation</span>
+              <h3>D810G</h3>
+              <p data-i18n="suite.d810g">OLLVM/Tigress deflattening, 96 Z3-verified MBA rules, opaque predicate &amp; BCF removal, string decryption &amp; VM analysis.</p>
+            </div>
+            <div class="suite-card-links">
+              <a href="https://overkazaf.github.io/D810G/">Docs ↗</a>
+              <a href="https://github.com/overkazaf/D810G" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+
+          <div class="suite-card">
+            <div>
+              <span class="fixture-tag">02 · Type &amp; Class Recovery</span>
+              <h3>Structor4Ghidra</h3>
+              <p data-i18n="suite.structor">Pure-Java High P-Code SSA &gt;4 KB struct, union, array &amp; -fno-rtti stripped C++ vtable/hierarchy workbench.</p>
+            </div>
+            <div class="suite-card-links">
+              <a href="https://overkazaf.github.io/Structor4Ghidra/">Docs ↗</a>
+              <a href="https://github.com/overkazaf/Structor4Ghidra" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+
+          <div class="suite-card">
+            <div>
+              <span class="fixture-tag">03 · Taint &amp; CWE Hunting</span>
+              <h3>VulnHunter4Ghidra</h3>
+              <p data-i18n="suite.vulnhunter">Hybrid High P-Code SSA + angr VEX/Z3 taint &amp; CWE vulnerability scanner with SARIF 2.1.0 CI gates.</p>
+            </div>
+            <div class="suite-card-links">
+              <a href="https://overkazaf.github.io/VulnHunter4Ghidra/">Docs ↗</a>
+              <a href="https://github.com/overkazaf/VulnHunter4Ghidra" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+
+          <div class="suite-card current">
+            <div>
+              <span class="fixture-tag">04 · Fuzz Harness Synthesis</span>
+              <h3>FuzzGen4Ghidra</h3>
+              <p data-i18n="suite.fuzzgen">4-axis angr target scoring &amp; automated AFL++ / libFuzzer C harness generator with Android NDK &amp; JNI stubs.</p>
+            </div>
+            <div class="suite-card-links">
+              <a href="https://overkazaf.github.io/FuzzGen4Ghidra/">Current</a>
+              <a href="https://github.com/overkazaf/FuzzGen4Ghidra" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+
+          <div class="suite-card">
+            <div>
+              <span class="fixture-tag">05 · Symbolic &amp; Concolic</span>
+              <h3>Ponce4Ghidra</h3>
+              <p data-i18n="suite.ponce">Interactive symbolic &amp; concolic execution (angr + Triton) with Z3 multi-solution constraint solving.</p>
+            </div>
+            <div class="suite-card-links">
+              <a href="https://overkazaf.github.io/Ponce4Ghidra/">Docs ↗</a>
+              <a href="https://github.com/overkazaf/Ponce4Ghidra" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer.text">FuzzGen4Ghidra · Apache License 2.0 · Automated AFL++ &amp; libFuzzer Synthesis for Ghidra</span>
+      <div class="footer-links">
+        <a href="https://github.com/overkazaf/FuzzGen4Ghidra" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/overkazaf/FuzzGen4Ghidra/blob/master/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a>
+        <a href="https://github.com/overkazaf/FuzzGen4Ghidra/blob/master/README_CN.md" target="_blank" rel="noopener noreferrer">README (中文)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
